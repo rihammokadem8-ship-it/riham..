@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Toxicologie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .progress-container {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-align: center;
+        }
+
+        .quiz-container {
+            padding: 30px;
+        }
+
+        .question-card {
+            display: none;
+        }
+
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .option.correct {
+            background: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+
+        .option.incorrect {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .option-label {
+            width: 32px;
+            height: 32px;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-label {
+            background: white;
+            color: #667eea;
+        }
+
+        .option.correct .option-label {
+            background: white;
+            color: #28a745;
+        }
+
+        .option.incorrect .option-label {
+            background: white;
+            color: #dc3545;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1rem;
+        }
+
+        .explanation {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .explanation-text {
+            color: #495057;
+            line-height: 1.6;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .results-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 15px;
+        }
+
+        .results-score {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+        }
+
+        .results-message {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+
+            .btn-primary {
+                margin-left: 0;
+            }
+
+            .results-score {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Quiz de Toxicologie</h1>
+            <p>Testez vos connaissances en toxicologie</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Question 1 sur 28</div>
+        </div>
+
+        <div class="quiz-container" id="quizContainer">
+            <!-- Questions will be dynamically inserted here -->
+        </div>
+
+        <div class="results" id="results">
+            <div class="results-icon">🎉</div>
+            <div class="results-title">Quiz Terminé!</div>
+            <div class="results-score" id="finalScore">0/28</div>
+            <div class="results-message" id="resultsMessage"></div>
+            <div class="results-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="correctCount">0</div>
+                    <div class="stat-label">Correctes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="incorrectCount">0</div>
+                    <div class="stat-label">Incorrectes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="percentageScore">0%</div>
+                    <div class="stat-label">Pourcentage</div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="restartQuiz()">🔄 Recommencer</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                question: "Quelle est la définition de la toxicologie?",
+                options: [
+                    "La science qui étudie les effets bénéfiques des médicaments",
+                    "La science qui étudie les effets néfastes des substances chimiques sur les organismes vivants",
+                    "La science qui étudie uniquement les poisons naturels",
+                    "La science qui étudie la composition chimique des médicaments"
+                ],
+                correctAnswer: 1,
+                explanation: "La toxicologie est la science qui étudie les effets néfastes des substances chimiques sur les organismes vivants. Elle cherche à identifier les substances toxiques, comprendre leurs mécanismes d'action, déterminer les doses dangereuses et évaluer les risques pour la santé."
+            },
+            {
+                id: 2,
+                question: "Quel est le principe fondamental de la toxicologie selon Paracelse?",
+                options: [
+                    "Tous les produits chimiques sont toxiques",
+                    "C'est la dose qui fait le poison",
+                    "Seules les substances naturelles sont toxiques",
+                    "La toxicité dépend uniquement de la voie d'administration"
+                ],
+                correctAnswer: 1,
+                explanation: "Le principe fondamental de Paracelse (1493-1541) est 'C'est la dose qui fait le poison'. Cela signifie qu'une substance n'est pas toxique en soi, mais le devient lorsqu'elle est absorbée à une dose excessive."
+            },
+            {
+                id: 3,
+                question: "La toxicologie clinique s'intéresse principalement à:",
+                options: [
+                    "Les expériences sur les animaux",
+                    "La contamination environnementale",
+                    "Le diagnostic et le traitement des intoxications humaines",
+                    "La synthèse chimique des toxiques"
+                ],
+                correctAnswer: 2,
+                explanation: "La toxicologie clinique se concentre sur les effets des poisons chez l'homme, notamment lors d'intoxications aiguës ou chroniques. Elle aide au diagnostic et au traitement des intoxications (médicaments, produits chimiques, plantes toxiques, etc.)."
+            },
+            {
+                id: 4,
+                question: "Quelle est la différence entre une toxine et un toxique?",
+                options: [
+                    "Il n'y a aucune différence",
+                    "Une toxine est d'origine biologique, un toxique peut être chimique ou synthétique",
+                    "Une toxine est moins dangereuse qu'un toxique",
+                    "Une toxine agit uniquement sur les plantes"
+                ],
+                correctAnswer: 1,
+                explanation: "Une toxine est un poison d'origine biologique (naturelle), produite par des organismes vivants comme les bactéries, champignons, plantes ou animaux. Un toxique peut être d'origine chimique, synthétique ou naturelle."
+            },
+            {
+                id: 5,
+                question: "Quel métal lourd interfère avec la biosynthèse de l'hème?",
+                options: ["Le mercure", "Le cadmium", "Le plomb", "L'arsenic"],
+                correctAnswer: 2,
+                explanation: "Le plomb (Pb) interfère avec la biosynthèse de l'hème en inhibant deux enzymes: ALAD (δ-aminolévulinate déshydratase) et la ferrochélatase. Ce blocage provoque l'accumulation d'ALA et de protoporphyrine IX, entraînant une anémie sidéroblastique."
+            },
+            {
+                id: 6,
+                question: "Qu'est-ce que la méthémoglobinémie?",
+                options: [
+                    "Une augmentation du nombre de globules rouges",
+                    "Une transformation anormale de l'hémoglobine où le fer est à l'état Fe³⁺",
+                    "Une diminution de la production d'hémoglobine",
+                    "Une maladie génétique de l'hémoglobine"
+                ],
+                correctAnswer: 1,
+                explanation: "La méthémoglobinémie est une affection où l'hémoglobine est transformée en méthémoglobine, avec le fer à l'état ferrique (Fe³⁺) au lieu de ferreux (Fe²⁺). Seule l'hémoglobine ferreuse (Fe²⁺) peut fixer et transporter l'oxygène, donc le sang ne transporte plus correctement l'oxygène vers les tissus."
+            },
+            {
+                id: 7,
+                question: "Quel est le traitement spécifique de la méthémoglobinémie?",
+                options: ["L'aspirine", "Le bleu de méthylène", "L'atropine", "Le charbon activé"],
+                correctAnswer: 1,
+                explanation: "Le traitement se fait à l'aide de bleu de méthylène par voie intraveineuse (1 à 2 mg/kg), qui permet de réduire la méthémoglobine (MetHb) en hémoglobine normale. Une oxygénothérapie de soutien peut être associée."
+            },
+            {
+                id: 8,
+                question: "Qu'est-ce que la DL50?",
+                options: [
+                    "La dose létale pour 5% des animaux",
+                    "La dose létale pour 50% des animaux",
+                    "La dose minimale toxique",
+                    "La dose maximale tolérée"
+                ],
+                correctAnswer: 1,
+                explanation: "La DL50 (dose létale pour 50% des animaux) est la dose d'une substance capable de provoquer la mort de 50% des animaux testés. C'est une mesure standard de la toxicité aiguë en toxicologie expérimentale."
+            },
+            {
+                id: 9,
+                question: "Que signifie le principe des 3R en toxicologie expérimentale?",
+                options: [
+                    "Réplication, Réduction, Régulation",
+                    "Remplacement, Réduction, Raffinement",
+                    "Raffinement, Régulation, Réduction",
+                    "Remplacement, Réplication, Régulation"
+                ],
+                correctAnswer: 1,
+                explanation: "Le principe des 3R représente: Remplacer les animaux par des méthodes alternatives si possible, Réduire le nombre d'animaux utilisés, et Raffiner les méthodes pour diminuer la souffrance animale."
+            },
+            {
+                id: 10,
+                question: "La méthode de Behrens est utilisée pour:",
+                options: [
+                    "Diagnostiquer les empoisonnements",
+                    "Déterminer la DL50 en utilisant moins d'animaux",
+                    "Mesurer la toxicité chronique",
+                    "Identifier les métabolites toxiques"
+                ],
+                correctAnswer: 1,
+                explanation: "La méthode de Behrens est une approche expérimentale classique utilisée pour déterminer la DL50 avec un nombre minimal d'animaux, en réduisant la souffrance tout en obtenant des résultats fiables."
+            },
+            {
+                id: 11,
+                question: "Dans la méthode de Behrens-Karber, D₀ représente:",
+                options: [
+                    "La dose la plus élevée testée",
+                    "La dose moyenne",
+                    "La dose la plus faible qui provoque au moins un décès",
+                    "La valeur de DL50"
+                ],
+                correctAnswer: 2,
+                explanation: "Dans la méthode de Behrens-Karber, D₀ représente la dose la plus faible qui provoque au moins un décès. C'est le point de départ pour calculer la DL50."
+            },
+            {
+                id: 12,
+                question: "Quel ion est un agent méthémoglobinisant?",
+                options: ["Le chlorure (Cl⁻)", "Le sodium (Na⁺)", "Le chlorate (ClO₃⁻)", "Le calcium (Ca²⁺)"],
+                correctAnswer: 2,
+                explanation: "L'ion chlorate (ClO₃⁻) est un agent oxydant fort qui transforme le fer ferreux (Fe²⁺) de l'hémoglobine en fer ferrique (Fe³⁺), formant ainsi de la méthémoglobine. Il provoque aussi une hémolyse (destruction des globules rouges)."
+            },
+            {
+                id: 13,
+                question: "Quel est le mécanisme d'action de la strychnine?",
+                options: [
+                    "Activation des récepteurs GABA",
+                    "Antagoniste des récepteurs de la glycine",
+                    "Inhibition de l'acétylcholinestérase",
+                    "Blocage des canaux calciques"
+                ],
+                correctAnswer: 1,
+                explanation: "La strychnine est un antagoniste compétitif des récepteurs de la glycine situés au niveau de la moelle épinière et du tronc cérébral. En bloquant ces récepteurs inhibiteurs, elle supprime l'inhibition réflexe médullaire, entraînant une hyperexcitabilité neuronale responsable de spasmes musculaires intenses et de convulsions."
+            },
+            {
+                id: 14,
+                question: "Les toxiques anticholinestérasiques inhibent:",
+                options: ["La dopamine", "L'acétylcholinestérase", "La sérotonine", "La noradrénaline"],
+                correctAnswer: 1,
+                explanation: "Les toxiques anticholinestérasiques inhibent l'enzyme acétylcholinestérase (AChE), empêchant la dégradation de l'acétylcholine (ACh) au niveau des synapses et des jonctions neuromusculaires, ce qui provoque une accumulation d'acétylcholine."
+            },
+            {
+                id: 15,
+                question: "Quels sont des exemples de pesticides organophosphorés?",
+                options: [
+                    "DDT et lindane",
+                    "Parathion, malathion, chlorpyrifos",
+                    "Warfarine et coumafène",
+                    "Pyréthrines et pyréthrinoïdes"
+                ],
+                correctAnswer: 1,
+                explanation: "Les pesticides organophosphorés incluent le parathion, le malathion et le chlorpyrifos. Ils inhibent l'acétylcholinestérase de manière irréversible, contrairement aux carbamates qui ont un effet réversible."
+            },
+            {
+                id: 16,
+                question: "Quel est l'antidote spécifique pour une intoxication aux organophosphorés?",
+                options: ["Le naloxone", "L'atropine et la pralidoxime", "Le flumazénil", "Le charbon activé"],
+                correctAnswer: 1,
+                explanation: "Le traitement spécifique comprend l'atropine (antagoniste muscarinique qui neutralise la stimulation parasympathique) et la pralidoxime (2-PAM) qui régénère l'acétylcholinestérase. La pralidoxime est plus efficace pour les organophosphorés que pour les carbamates."
+            },
+            {
+                id: 17,
+                question: "Qu'est-ce que le NOAEL?",
+                options: [
+                    "Niveau d'oxydation anormal des enzymes lactiques",
+                    "Niveau sans effet indésirable observé",
+                    "Niveau optimal d'administration des enzymes lipidiques",
+                    "Niveau d'observation analytique en laboratoire"
+                ],
+                correctAnswer: 1,
+                explanation: "NOAEL signifie 'No Observed Adverse Effect Level' (niveau sans effet indésirable observé). C'est la dose la plus élevée d'une substance qui ne produit aucun effet nocif détectable dans les études toxicologiques."
+            },
+            {
+                id: 18,
+                question: "Quelle branche de la toxicologie utilise la chromatographie et la spectrométrie de masse?",
+                options: [
+                    "La toxicologie clinique",
+                    "La toxicologie analytique",
+                    "La toxicologie environnementale",
+                    "La toxicologie expérimentale"
+                ],
+                correctAnswer: 1,
+                explanation: "La toxicologie analytique utilise des techniques comme la chromatographie (HPLC, GC) et la spectrométrie de masse pour identifier et quantifier les substances toxiques dans les échantillons biologiques (sang, urine, tissus)."
+            },
+            {
+                id: 19,
+                question: "Quelle substance est utilisée comme molluscicide mais est toxique pour les mammifères?",
+                options: ["La strychnine", "Le métaldéhyde", "La colchicine", "L'atropine"],
+                correctAnswer: 1,
+                explanation: "Le métaldéhyde est un molluscicide largement utilisé contre les escargots et les limaces mais hautement toxique pour les mammifères. Il provoque une hyperexcitabilité du système nerveux central, menant à des convulsions."
+            },
+            {
+                id: 20,
+                question: "La colchicine est extraite de quelle plante?",
+                options: ["La belladone", "Le ricin", "Le colchique d'automne", "La digitale"],
+                correctAnswer: 2,
+                explanation: "La colchicine est un alcaloïde extrait du colchique d'automne (Colchicum autumnale). Elle inhibe la polymérisation de la tubuline, bloquant la formation des microtubules et perturbant la mitose, ce qui explique ses effets cytotoxiques."
+            },
+            {
+                id: 21,
+                question: "Quel type de toxicité implique des expositions répétées sur plusieurs mois ou années?",
+                options: ["Toxicité aiguë", "Toxicité subaiguë", "Toxicité chronique", "Toxicité subchronique"],
+                correctAnswer: 2,
+                explanation: "La toxicité chronique résulte d'études à long terme (mois à années). Elle permet de détecter la cancérogénicité, la toxicité reproductive et la dégénérescence organique après des expositions répétées."
+            },
+            {
+                id: 22,
+                question: "Quels sont les signes muscariniques d'une intoxication aux anticholinestérasiques?",
+                options: [
+                    "Tachycardie et hypertension",
+                    "Salivation, lacrimation, bronchoconstriction, diarrhée",
+                    "Sécheresse buccale et mydriase",
+                    "Hypertonie musculaire et rigidité"
+                ],
+                correctAnswer: 1,
+                explanation: "Les signes muscariniques (système parasympathique) incluent: salivation, lacrimation, rhinorrhée, bronchoconstriction, dyspnée, diarrhée, vomissements, bradycardie et hypotension. On peut les mémoriser avec l'acronyme SLUDGE."
+            },
+            {
+                id: 23,
+                question: "À partir de quel pourcentage de méthémoglobine apparaît la cyanose?",
+                options: ["1-5%", "10-20%", "30-40%", "50-70%"],
+                correctAnswer: 1,
+                explanation: "La cyanose (lèvres, doigts bleus) apparaît avec 10-20% de méthémoglobine. À 30-40%, on observe céphalées, vertiges et dyspnée. À 50-70%, il y a troubles neurologiques et coma. Au-dessus de 70%, c'est la mort par anoxie."
+            },
+            {
+                id: 24,
+                question: "Quelle est la voie d'administration la plus courante pour évaluer la toxicité des médicaments et produits alimentaires?",
+                options: ["Intraveineuse", "Orale", "Cutanée", "Par inhalation"],
+                correctAnswer: 1,
+                explanation: "La voie orale (per os) est la plus couramment utilisée pour évaluer la toxicité des médicaments et produits chimiques alimentaires, car elle représente la voie d'exposition humaine la plus fréquente pour ces substances."
+            },
+            {
+                id: 25,
+                question: "Quelle classification du danger correspond à l'abréviation 'CMR'?",
+                options: [
+                    "Corrosif, Mutagène, Radioactif",
+                    "Cancérigène, Mutagène, Reprotoxique",
+                    "Combustible, Métallique, Réactif",
+                    "Chronique, Mortel, Réversible"
+                ],
+                correctAnswer: 1,
+                explanation: "CMR signifie Cancérigène, Mutagène et Reprotoxique (toxique pour la reproduction). Ce sont trois catégories de danger particulièrement importantes car elles peuvent avoir des effets à long terme, y compris sur les générations futures."
+            },
+            {
+                id: 26,
+                question: "Que mesure la CL50?",
+                options: [
+                    "La concentration létale pour 50% des sujets",
+                    "La concentration limite de 50 mg/L",
+                    "Le coefficient de liaison à 50%",
+                    "La charge létale de 50 grammes"
+                ],
+                correctAnswer: 0,
+                explanation: "La CL50 (concentration létale pour 50%) est similaire à la DL50, mais elle mesure la concentration d'une substance (généralement dans l'air ou l'eau) qui provoque la mort de 50% des sujets testés."
+            },
+            {
+                id: 27,
+                question: "Quelle enzyme est principalement responsable de la réduction de la méthémoglobine en hémoglobine normale?",
+                options: [
+                    "La catalase",
+                    "La cytochrome b5 réductase",
+                    "La glucose-6-phosphate déshydrogénase",
+                    "La superoxyde dismutase"
+                ],
+                correctAnswer: 1,
+                explanation: "La cytochrome b5 réductase (ou NADH-méthémoglobine réductase) réduit normalement la méthémoglobine en hémoglobine fonctionnelle. Si cette enzyme est déficiente ou dépassée lors d'une intoxication, la méthémoglobine s'accumule."
+            },
+            {
+                id: 28,
+                question: "Les substances vénéneuses causent une toxicité dépendant principalement de:",
+                options: [
+                    "La couleur et l'odeur",
+                    "La dose et la voie d'exposition",
+                    "La forme pharmaceutique uniquement",
+                    "Le poids moléculaire seulement"
+                ],
+                correctAnswer: 1,
+                explanation: "La toxicité des substances vénéneuses dépend principalement de la dose et de la voie d'exposition (orale, cutanée, inhalation, injection). La durée d'exposition est également un facteur important."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswers = [];
+
+        function initQuiz() {
+            renderQuestion();
+            updateProgress();
+        }
+
+        function renderQuestion() {
+            const quizContainer = document.getElementById('quizContainer');
+            const question = questions[currentQuestion];
+            
+            const questionHTML = `
+                <div class="question-card active">
+                    <div class="question-number">Question ${currentQuestion + 1} sur ${questions.length}</div>
+                    <h2 class="question-text">${question.question}</h2>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" onclick="selectAnswer(${index})" data-index="${index}">
+                                <div class="option-label">${String.fromCharCode(65 + index)}</div>
+                                <div class="option-text">${option}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="explanation" id="explanation">
+                        <div class="explanation-title">💡 Explication</div>
+                        <div class="explanation-text">${question.explanation}</div>
+                    </div>
+                    <div class="navigation">
+                        ${currentQuestion > 0 ? '<button class="btn btn-secondary" onclick="previousQuestion()">← Précédent</button>' : '<div></div>'}
+                        ${currentQuestion < questions.length - 1 ? 
+                            '<button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Suivant →</button>' : 
+                            '<button class="btn btn-primary" id="nextBtn" onclick="showResults()" disabled>Voir les résultats</button>'}
+                    </div>
+                </div>
+            `;
+            
+            quizContainer.innerHTML = questionHTML;
+        }
+
+        function selectAnswer(index) {
+            const options = document.querySelectorAll('.option');
+            const question = questions[currentQuestion];
+            
+            // Remove previous selections
+            options.forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'incorrect');
+                opt.classList.add('disabled');
+            });
+            
+            // Mark selected answer
+            options[index].classList.add('selected');
+            
+            // Check if correct
+            if (index === question.correctAnswer) {
+                options[index].classList.add('correct');
+                options[index].classList.remove('selected');
+                if (selectedAnswers[currentQuestion] === undefined) {
+                    score++;
+                }
+            } else {
+                options[index].classList.add('incorrect');
+                options[index].classList.remove('selected');
+                options[question.correctAnswer].classList.add('correct');
+            }
+            
+            // Store answer
+            selectedAnswers[currentQuestion] = index;
+            
+            // Show explanation
+            document.getElementById('explanation').classList.add('show');
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+                updateProgress();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+                updateProgress();
+                
+                // If already answered, show the answer
+                if (selectedAnswers[currentQuestion] !== undefined) {
+                    const answerIndex = selectedAnswers[currentQuestion];
+                    const options = document.querySelectorAll('.option');
+                    const question = questions[currentQuestion];
+                    
+                    options.forEach(opt => opt.classList.add('disabled'));
+                    
+                    if (answerIndex === question.correctAnswer) {
+                        options[answerIndex].classList.add('correct');
+                    } else {
+                        options[answerIndex].classList.add('incorrect');
+                        options[question.correctAnswer].classList.add('correct');
+                    }
+                    
+                    document.getElementById('explanation').classList.add('show');
+                    document.getElementById('nextBtn').disabled = false;
+                }
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} sur ${questions.length}`;
+        }
+
+        function showResults() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.querySelector('.progress-container').style.display = 'none';
+            
+            const resultsDiv = document.getElementById('results');
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('incorrectCount').textContent = questions.length - score;
+            document.getElementById('percentageScore').textContent = percentage + '%';
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = 'Excellent! Vous maîtrisez parfaitement la toxicologie!';
+            } else if (percentage >= 75) {
+                message = 'Très bien! Vous avez une bonne compréhension de la toxicologie.';
+            } else if (percentage >= 60) {
+                message = 'Bien! Continuez à étudier pour améliorer vos connaissances.';
+            } else {
+                message = 'Continuez vos efforts! Révisez les concepts et réessayez.';
+            }
+            
+            document.getElementById('resultsMessage').textContent = message;
+            resultsDiv.classList.add('show');
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswers = [];
+            
+            document.getElementById('quizContainer').style.display = 'block';
+            document.querySelector('.progress-container').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            
+            initQuiz();
+        }
+
+        // Initialize quiz on page load
+        initQuiz();
+    </script>
+</body>
+</html>
